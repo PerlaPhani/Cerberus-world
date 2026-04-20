@@ -1,0 +1,22 @@
+{
+  "name": "cerberus-playwright-tests",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript + Cucumber BDD Test Framework",
+  "scripts": {
+    "test": "npx bddgen && npx playwright test",
+    "test:headed": "npx bddgen && npx playwright test --headed",
+    "test:debug": "npx bddgen && npx playwright test --debug",
+    "report": "ts-node cucumber-html-report.ts",
+    "report:playwright": "npx playwright show-report"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.41.0",
+    "playwright-bdd": "^7.0.0",
+    "multiple-cucumber-html-reporter": "^3.7.0",
+    "typescript": "^5.3.3",
+    "ts-node": "^10.9.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0"
+  }
+}

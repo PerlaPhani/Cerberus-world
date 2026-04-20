@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cerberus-Ugly-Dev - Architecture Design Document</title>
+  <style>
+    :root {
+      --primary: #1a237e;
+      --primary-light: #3949ab;
+      --accent: #00bcd4;
+      --bg: #f5f5f5;
+      --card-bg: #ffffff;
+      --text: #212121;
+      --text-light: #757575;
+      --border: #e0e0e0;
+      --success: #4caf50;
+      --warning: #ff9800;
+      --danger: #f44336;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 2rem; text-align: center; }
+    header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    header p { opacity: 0.85; font-size: 1.1rem; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .section { background: var(--card-bg); border-radius: 8px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .section h2 { color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; margin-bottom: 1.5rem; font-size: 1.4rem; }
+    .section h3 { color: var(--primary-light); margin: 1.2rem 0 0.8rem; font-size: 1.1rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    th { background: var(--primary); color: white; padding: 0.75rem; text-align: left; }
+    td { padding: 0.75rem; border-bottom: 1px solid var(--border); }
+    tr:hover td { background: #f0f4ff; }
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+    .badge-green { background: #e8f5e9; color: #2e7d32; }
+    .badge-blue { background: #e3f2fd; color: #1565c0; }
+    .badge-orange { background: #fff3e0; color: #e65100; }
+    .badge-red { background: #fce4ec; color: #c62828; }
+
+    /* Diagram Styles */
+    .diagram { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin: 1.5rem 0; }
+    .diagram-row { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+    .box { padding: 1rem 1.5rem; border-radius: 8px; text-align: center; font-weight: 600; font-size: 0.9rem; min-width: 140px; position: relative; }
+    .box-primary { background: var(--primary); color: white; }
+    .box-accent { background: var(--accent); color: white; }
+    .box-success { background: var(--success); color: white; }
+    .box-warning { background: var(--warning); color: white; }
+    .box-danger { background: var(--danger); color: white; }
+    .box-light { background: #e8eaf6; color: var(--primary); border: 2px solid var(--primary-light); }
+    .box small { display: block; font-weight: 400; font-size: 0.75rem; opacity: 0.9; margin-top: 0.25rem; }
+    .arrow { font-size: 1.5rem; color: var(--primary-light); font-weight: bold; }
+    .arrow-down { font-size: 1.5rem; color: var(--primary-light); }
+    .flow-container { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+
+    /* Architecture Layers */
+    .layer { width: 100%; padding: 1rem; border-radius: 8px; margin: 0.25rem 0; }
+    .layer-title { font-weight: 700; font-size: 0.85rem; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; }
+    .layer-content { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .layer-item { background: rgba(255,255,255,0.9); padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; }
+
+    /* Test Framework Diagram */
+    .test-diagram { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+    .test-col { flex: 1; min-width: 280px; max-width: 400px; border: 2px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .test-col-header { padding: 0.75rem; font-weight: 700; text-align: center; color: white; }
+    .test-col-body { padding: 1rem; }
+    .test-step { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; margin: 0.25rem 0; background: #f5f5f5; border-radius: 4px; font-size: 0.85rem; }
+    .test-step-num { background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; }
+
+    /* Data Flow */
+    .flow-steps { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
+    .flow-step { display: flex; align-items: flex-start; gap: 1rem; padding: 0.75rem; background: #f8f9fa; border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; }
+    .flow-step-num { background: var(--accent); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    .code { background: #263238; color: #80cbc4; padding: 1rem; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.85rem; overflow-x: auto; margin: 0.5rem 0; }
+    .toc { columns: 2; column-gap: 2rem; }
+    .toc a { color: var(--primary-light); text-decoration: none; display: block; padding: 0.3rem 0; }
+    .toc a:hover { color: var(--accent); }
+    .note { background: #e3f2fd; border-left: 4px solid var(--accent); padding: 1rem; border-radius: 0 6px 6px 0; margin: 1rem 0; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cerberus-Ugly-Dev</h1>
+    <p>Enterprise Architecture Design Document</p>
+    <p style="opacity:0.7; font-size:0.9rem; margin-top:0.5rem;">Version 1.0 | Minimal Viable Architecture</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Table of Contents -->
+    <div class="section">
+      <h2>Table of Contents</h2>
+      <div class="toc">
+        <a href="#tech-stack">1. Technology Stack</a>
+        <a href="#architecture">2. System Architecture</a>
+        <a href="#component-comm">3. Component Communication</a>
+        <a href="#api-design">4. API Design</a>
+        <a href="#frontend-arch">5. Frontend Architecture</a>
+        <a href="#auth-flow">6. Authentication Flow</a>
+        <a href="#data-flow">7. Data Flow</a>
+        <a href="#test-arch">8. Test Framework Architecture</a>
+        <a href="#project-structure">9. Project Structure</a>
+        <a href="#future">10. Future Enhancements</a>
+      </div>
+    </div>
+
+    <!-- 1. Technology Stack -->
+    <div class="section" id="tech-stack">
+      <h2>1. Technology Stack</h2>
+      <table>
+        <thead>
+          <tr><th>Layer</th><th>Technology</th><th>Purpose</th><th>Port</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Frontend</td><td>React 18 + TypeScript + Vite</td><td>Single Page Application</td><td>3000</td></tr>
+          <tr><td>Backend</td><td>Node.js + Express + TypeScript</td><td>REST API Server</td><td>3001</td></tr>
+          <tr><td>Database</td><td>In-Memory Store (Map/Array)</td><td>Data persistence (dev)</td><td>-</td></tr>
+          <tr><td>Authentication</td><td>JWT (jsonwebtoken + bcryptjs)</td><td>Stateless auth</td><td>-</td></tr>
+          <tr><td>E2E Testing</td><td>Cypress + TypeScript + Cucumber</td><td>Browser automation</td><td>-</td></tr>
+          <tr><td>E2E Testing</td><td>Playwright + TypeScript + Cucumber</td><td>Browser automation</td><td>-</td></tr>
+          <tr><td>API Testing</td><td>Cypress cy.request()</td><td>API validation</td><td>-</td></tr>
+          <tr><td>Reporting</td><td>Multiple Cucumber HTML Reporter</td><td>Test reports</td><td>-</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 2. System Architecture -->
+    <div class="section" id="architecture">
+      <h2>2. System Architecture</h2>
+      <div class="diagram">
+        <div class="layer" style="background: #e8eaf6;">
+          <div class="layer-title" style="color: var(--primary);">Presentation Layer</div>
+          <div class="layer-content">
+            <div class="layer-item"><strong>React SPA</strong> (Vite + TypeScript)</div>
+            <div class="layer-item">Login</div>
+            <div class="layer-item">Dashboard</div>
+            <div class="layer-item">Item Management</div>
+          </div>
+        </div>
+        <div class="arrow-down">&#9660; HTTP / REST (JSON) &#9660;</div>
+        <div class="layer" style="background: #e0f2f1;">
+          <div class="layer-title" style="color: #00695c;">API Layer (Express.js)</div>
+          <div class="layer-content">
+            <div class="layer-item"><strong>Auth Routes</strong><br>POST /api/auth/*</div>
+            <div class="layer-item"><strong>Items Routes</strong><br>GET/POST/PUT/DELETE /api/items</div>
+            <div class="layer-item"><strong>Auth Middleware</strong><br>JWT Validation</div>
+          </div>
+        </div>
+        <div class="arrow-down">&#9660; Function Calls &#9660;</div>
+        <div class="layer" style="background: #fff3e0;">
+          <div class="layer-title" style="color: #e65100;">Data Layer</div>
+          <div class="layer-content">
+            <div class="layer-item"><strong>In-Memory Store</strong><br>Map&lt;string, Item&gt;</div>
+            <div class="layer-item"><strong>User Store</strong><br>Map&lt;string, User&gt;</div>
+            <div class="layer-item"><strong>Seed Data</strong><br>Pre-loaded items + users</div>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        <strong>Minimal Phase:</strong> Single Express server with in-memory storage. Designed to migrate to Spring Boot microservices + PostgreSQL in later phases.
+      </div>
+    </div>
+
+    <!-- 3. Component Communication -->
+    <div class="section" id="component-comm">
+      <h2>3. Component Communication</h2>
+      <div class="diagram">
+        <div class="diagram-row">
+          <div class="box box-primary">Browser<small>User Interface</small></div>
+        </div>
+        <div class="arrow-down">&#9660;</div>
+        <div class="diagram-row">
+          <div class="box box-light">React Router<small>Route Management</small></div>
+        </div>
+        <div class="arrow-down">&#9660;</div>
+        <div class="diagram-row">
+          <div class="flow-container">
+            <div class="box box-accent">AuthContext<small>State: user, token</small></div>
+          </div>
+          <span class="arrow">&#8596;</span>
+          <div class="flow-container">
+            <div class="box box-accent">API Service<small>Axios + Interceptors</small></div>
+          </div>
+        </div>
+        <div class="arrow-down">&#9660; HTTP + JWT Bearer Token</div>
+        <div class="diagram-row">
+          <div class="box box-success">Express Server<small>:3001</small></div>
+        </div>
+        <div class="arrow-down">&#9660;</div>
+        <div class="diagram-row">
+          <div class="box box-warning">Auth Middleware<small>JWT Verify</small></div>
+          <span class="arrow">&#8594;</span>
+          <div class="box box-warning">Route Handlers<small>Business Logic</small></div>
+        </div>
+        <div class="arrow-down">&#9660;</div>
+        <div class="diagram-row">
+          <div class="box box-danger">In-Memory Store<small>DataStore Singleton</small></div>
+        </div>
+      </div>
+
+      <h3>Communication Protocols</h3>
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Protocol</th><th>Data Format</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>React Components</td><td>AuthContext</td><td>React Context API</td><td>TypeScript Objects</td></tr>
+          <tr><td>React Components</td><td>API Service</td><td>Function Calls</td><td>TypeScript Interfaces</td></tr>
+          <tr><td>API Service (Axios)</td><td>Express Server</td><td>HTTP/REST</td><td>JSON</td></tr>
+          <tr><td>Express Middleware</td><td>Route Handlers</td><td>Express next()</td><td>req.user (JWT payload)</td></tr>
+          <tr><td>Route Handlers</td><td>DataStore</td><td>Method Calls</td><td>TypeScript Objects</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 4. API Design -->
+    <div class="section" id="api-design">
+      <h2>4. API Design</h2>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th><th>Status Codes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/api/auth/login</td><td>No</td><td>Authenticate user, return JWT</td><td>200, 401</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/api/auth/register</td><td>No</td><td>Register new user</td><td>201, 400, 409</td></tr>
+          <tr><td><span class="badge badge-blue">GET</span></td><td>/api/items</td><td>No</td><td>List items (search, filter)</td><td>200</td></tr>
+          <tr><td><span class="badge badge-blue">GET</span></td><td>/api/items/:id</td><td>No</td><td>Get single item</td><td>200, 404</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/api/items</td><td><span class="badge badge-orange">JWT</span></td><td>Create new item</td><td>201, 400, 401</td></tr>
+          <tr><td><span class="badge badge-orange">PUT</span></td><td>/api/items/:id</td><td><span class="badge badge-orange">JWT</span></td><td>Update item</td><td>200, 400, 401, 404</td></tr>
+          <tr><td><span class="badge badge-red">DELETE</span></td><td>/api/items/:id</td><td><span class="badge badge-red">Admin</span></td><td>Delete item</td><td>200, 401, 403, 404</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/api/test/reset</td><td>No</td><td>Reset store (test env only)</td><td>200</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Request / Response Examples</h3>
+      <div class="grid-2">
+        <div>
+          <h3>POST /api/auth/login</h3>
+          <div class="code">
+// Request<br>
+{ "username": "admin", "password": "admin123" }<br><br>
+// Response 200<br>
+{<br>
+&nbsp;&nbsp;"token": "eyJhbGciOi...",<br>
+&nbsp;&nbsp;"user": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"id": "uuid",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"username": "admin",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"role": "admin"<br>
+&nbsp;&nbsp;}<br>
+}
+          </div>
+        </div>
+        <div>
+          <h3>POST /api/items</h3>
+          <div class="code">
+// Request (+ Authorization header)<br>
+{<br>
+&nbsp;&nbsp;"name": "Laptop Pro",<br>
+&nbsp;&nbsp;"description": "High performance",<br>
+&nbsp;&nbsp;"price": 999.99,<br>
+&nbsp;&nbsp;"category": "Electronics"<br>
+}<br><br>
+// Response 201<br>
+{ "id": "uuid", "name": "Laptop Pro", ... }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Frontend Architecture -->
+    <div class="section" id="frontend-arch">
+      <h2>5. Frontend Architecture</h2>
+      <div class="diagram">
+        <div class="diagram-row">
+          <div class="box box-primary" style="min-width: 300px;">App.tsx<small>BrowserRouter + AuthProvider</small></div>
+        </div>
+        <div class="arrow-down">&#9660;</div>
+        <div class="diagram-row">
+          <div class="box box-light">Navbar<small>Navigation + Auth Status</small></div>
+        </div>
+        <div class="arrow-down">&#9660; React Router Routes</div>
+        <div class="diagram-row">
+          <div class="box box-accent">Login<small>/login</small></div>
+          <div class="box box-accent">Dashboard<small>/dashboard</small></div>
+          <div class="box box-accent">ItemList<small>/items</small></div>
+          <div class="box box-accent">ItemForm<small>/items/new<br>/items/:id</small></div>
+        </div>
+        <div class="arrow-down">&#9660;</div>
+        <div class="diagram-row">
+          <div class="box box-success">AuthContext<small>useAuth() hook</small></div>
+          <span class="arrow">&#8596;</span>
+          <div class="box box-success">API Service<small>Axios instance</small></div>
+          <span class="arrow">&#8596;</span>
+          <div class="box box-warning">localStorage<small>JWT token</small></div>
+        </div>
+      </div>
+
+      <h3>Component Responsibilities</h3>
+      <table>
+        <thead><tr><th>Component</th><th>Route</th><th>Key data-testid Attributes</th></tr></thead>
+        <tbody>
+          <tr><td>Login</td><td>/login</td><td>login-username, login-password, login-submit, login-error</td></tr>
+          <tr><td>Dashboard</td><td>/dashboard</td><td>dashboard-welcome, dashboard-role, dashboard-item-count</td></tr>
+          <tr><td>ItemList</td><td>/items</td><td>item-list, item-search, item-category-filter, item-add-btn</td></tr>
+          <tr><td>ItemForm</td><td>/items/new, /items/:id</td><td>item-name, item-description, item-price, item-category, item-submit</td></tr>
+          <tr><td>Navbar</td><td>All pages</td><td>navbar, nav-login, nav-dashboard, nav-items, nav-logout</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 6. Authentication Flow -->
+    <div class="section" id="auth-flow">
+      <h2>6. Authentication Flow</h2>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-step-num">1</div>
+          <div><strong>User submits login form</strong> &mdash; React Login component sends POST /api/auth/login with username + password</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">2</div>
+          <div><strong>Server validates credentials</strong> &mdash; Express route handler looks up user in DataStore, compares bcrypt hash</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">3</div>
+          <div><strong>JWT issued</strong> &mdash; Server signs JWT with user id, username, role (15 min expiry) and returns it</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">4</div>
+          <div><strong>Token stored</strong> &mdash; AuthContext saves JWT to localStorage and updates user state</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">5</div>
+          <div><strong>Authenticated requests</strong> &mdash; Axios interceptor attaches "Authorization: Bearer &lt;token&gt;" to all subsequent API calls</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">6</div>
+          <div><strong>Server validates token</strong> &mdash; Auth middleware verifies JWT signature and expiry, attaches payload to req.user</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num">7</div>
+          <div><strong>Logout</strong> &mdash; AuthContext clears localStorage and resets user state, redirects to /login</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Data Flow -->
+    <div class="section" id="data-flow">
+      <h2>7. Data Flow - CRUD Operations</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Create Item Flow</h3>
+          <div class="flow-steps">
+            <div class="flow-step"><div class="flow-step-num">1</div><div>User fills ItemForm and clicks Submit</div></div>
+            <div class="flow-step"><div class="flow-step-num">2</div><div>API Service sends POST /api/items with JWT</div></div>
+            <div class="flow-step"><div class="flow-step-num">3</div><div>Auth middleware validates JWT</div></div>
+            <div class="flow-step"><div class="flow-step-num">4</div><div>Route handler validates body fields</div></div>
+            <div class="flow-step"><div class="flow-step-num">5</div><div>DataStore.createItem() adds to Map</div></div>
+            <div class="flow-step"><div class="flow-step-num">6</div><div>201 response with new item returned</div></div>
+            <div class="flow-step"><div class="flow-step-num">7</div><div>React navigates to /items list</div></div>
+          </div>
+        </div>
+        <div>
+          <h3>Search Items Flow</h3>
+          <div class="flow-steps">
+            <div class="flow-step"><div class="flow-step-num">1</div><div>User types in search input</div></div>
+            <div class="flow-step"><div class="flow-step-num">2</div><div>API Service sends GET /api/items?name=query</div></div>
+            <div class="flow-step"><div class="flow-step-num">3</div><div>Route handler calls DataStore.getAllItems(filter)</div></div>
+            <div class="flow-step"><div class="flow-step-num">4</div><div>Store filters items by name (case-insensitive)</div></div>
+            <div class="flow-step"><div class="flow-step-num">5</div><div>200 response with filtered array</div></div>
+            <div class="flow-step"><div class="flow-step-num">6</div><div>ItemList re-renders with results</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Test Framework Architecture -->
+    <div class="section" id="test-arch">
+      <h2>8. Test Framework Architecture</h2>
+      <div class="test-diagram">
+        <div class="test-col">
+          <div class="test-col-header" style="background: var(--primary);">Cypress + Cucumber + TypeScript</div>
+          <div class="test-col-body">
+            <div class="test-step"><div class="test-step-num">1</div><strong>Feature Files</strong> (.feature) - Gherkin syntax</div>
+            <div class="test-step"><div class="test-step-num">2</div><strong>Step Definitions</strong> (.steps.ts) - Given/When/Then</div>
+            <div class="test-step"><div class="test-step-num">3</div><strong>Page Objects</strong> (POM) - UI abstraction layer</div>
+            <div class="test-step"><div class="test-step-num">4</div><strong>Cypress Commands</strong> - cy.get(), cy.request()</div>
+            <div class="test-step"><div class="test-step-num">5</div><strong>Application</strong> - Frontend (3000) + Backend (3001)</div>
+            <hr style="margin: 0.75rem 0;">
+            <p style="font-size:0.85rem;"><strong>Features:</strong></p>
+            <ul style="font-size:0.85rem; padding-left:1.2rem; margin-top:0.25rem;">
+              <li>items-management.feature (2 scenarios, data table, @test tag)</li>
+              <li>items-search.feature (2 scenario outlines + examples)</li>
+              <li>api-testing.feature (API Create + Update)</li>
+            </ul>
+            <p style="font-size:0.85rem; margin-top:0.5rem;"><strong>Execution:</strong> Feature-level parallel via cypress-parallel</p>
+            <p style="font-size:0.85rem;"><strong>Reports:</strong> Multiple Cucumber HTML Reporter</p>
+          </div>
+        </div>
+        <div class="test-col">
+          <div class="test-col-header" style="background: var(--success);">Playwright + Cucumber + TypeScript</div>
+          <div class="test-col-body">
+            <div class="test-step"><div class="test-step-num">1</div><strong>Feature Files</strong> (.feature) - Gherkin syntax</div>
+            <div class="test-step"><div class="test-step-num">2</div><strong>Step Definitions</strong> (.steps.ts) - Given/When/Then</div>
+            <div class="test-step"><div class="test-step-num">3</div><strong>Page Objects</strong> (POM) - Playwright Locators</div>
+            <div class="test-step"><div class="test-step-num">4</div><strong>Playwright API</strong> - page.goto(), page.locator()</div>
+            <div class="test-step"><div class="test-step-num">5</div><strong>Application</strong> - Frontend (3000) + Backend (3001)</div>
+            <hr style="margin: 0.75rem 0;">
+            <p style="font-size:0.85rem;"><strong>Features:</strong></p>
+            <ul style="font-size:0.85rem; padding-left:1.2rem; margin-top:0.25rem;">
+              <li>items-management.feature (3 scenarios, one with data table)</li>
+            </ul>
+            <p style="font-size:0.85rem; margin-top:0.5rem;"><strong>Integration:</strong> playwright-bdd for Cucumber binding</p>
+            <p style="font-size:0.85rem;"><strong>Reports:</strong> Multiple Cucumber HTML Reporter</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>Test Automation Strategy</h3>
+      <table>
+        <thead><tr><th>Aspect</th><th>Cypress</th><th>Playwright</th></tr></thead>
+        <tbody>
+          <tr><td>Selector Strategy</td><td colspan="2">data-testid attributes (shared between both frameworks)</td></tr>
+          <tr><td>Test Setup</td><td colspan="2">API-based login + POST /api/test/reset for data isolation</td></tr>
+          <tr><td>Design Pattern</td><td colspan="2">Page Object Model (POM)</td></tr>
+          <tr><td>BDD Layer</td><td>@badeball/cypress-cucumber-preprocessor</td><td>playwright-bdd</td></tr>
+          <tr><td>Parallel Execution</td><td>cypress-parallel (feature level)</td><td>Playwright workers</td></tr>
+          <tr><td>API Testing</td><td>cy.request() in feature files</td><td>Not in scope (minimal phase)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 9. Project Structure -->
+    <div class="section" id="project-structure">
+      <h2>9. Project Structure</h2>
+      <div class="code">
+cerberus-u/<br>
+|-- CLAUDE.md&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Architecture requirements<br>
+|-- README.md&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Quick start guide<br>
+|-- docs/<br>
+|&nbsp;&nbsp;&nbsp;|-- architecture.html&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# This document<br>
+|-- backend/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Express + TypeScript API<br>
+|&nbsp;&nbsp;&nbsp;|-- src/<br>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|-- server.ts&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Entry point (:3001)<br>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|-- types/index.ts&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Shared type definitions<br>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|-- models/store.ts&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# In-memory data store<br>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|-- middleware/auth.ts&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# JWT validation<br>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|-- routes/auth.routes.ts&nbsp;&nbsp;# Auth endpoints<br>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|-- routes/items.routes.ts&nbsp;# Items CRUD endpoints<br>
+|-- frontend/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# React + TypeScript SPA<br>
+|&nbsp;&nbsp;&nbsp;|-- src/<br>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|-- App.tsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Router + AuthProvider<br>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|-- context/AuthContext.tsx&nbsp;# Auth state management<br>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|-- services/api.ts&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Axios client<br>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|-- components/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Login, Dashboard, Items...<br>
+|-- cypress-tests/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Cypress + Cucumber BDD<br>
+|&nbsp;&nbsp;&nbsp;|-- features/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# .feature files<br>
+|&nbsp;&nbsp;&nbsp;|-- step-definitions/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Step implementations<br>
+|&nbsp;&nbsp;&nbsp;|-- pages/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Page Object Model<br>
+|-- playwright-tests/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Playwright + Cucumber BDD<br>
+|&nbsp;&nbsp;&nbsp;|-- features/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# .feature files<br>
+|&nbsp;&nbsp;&nbsp;|-- step-definitions/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Step implementations<br>
+|&nbsp;&nbsp;&nbsp;|-- pages/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Page Object Model<br>
+      </div>
+    </div>
+
+    <!-- 10. Future Enhancements -->
+    <div class="section" id="future">
+      <h2>10. Future Enhancements (Migration Path)</h2>
+      <table>
+        <thead><tr><th>Phase</th><th>Enhancement</th><th>Impact</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-blue">Phase 2</span></td><td>Replace in-memory store with PostgreSQL</td><td>Data persistence across restarts</td></tr>
+          <tr><td><span class="badge badge-blue">Phase 2</span></td><td>Add Keycloak SSO integration</td><td>Enterprise auth, RBAC</td></tr>
+          <tr><td><span class="badge badge-green">Phase 3</span></td><td>Migrate to Spring Boot microservices</td><td>MHS, Voyage, PNR services</td></tr>
+          <tr><td><span class="badge badge-green">Phase 3</span></td><td>Add API Gateway (NGINX/Spring Cloud)</td><td>Central routing + rate limiting</td></tr>
+          <tr><td><span class="badge badge-orange">Phase 4</span></td><td>Docker + docker-compose</td><td>Containerized deployment</td></tr>
+          <tr><td><span class="badge badge-orange">Phase 4</span></td><td>CI/CD pipeline (GitHub Actions)</td><td>Automated testing + deployment</td></tr>
+          <tr><td><span class="badge badge-red">Phase 5</span></td><td>Kubernetes + observability</td><td>Production-ready platform</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <footer style="text-align:center; padding:2rem; color: var(--text-light); font-size:0.85rem;">
+    Cerberus-Ugly-Dev &copy; 2026 | Architecture Design Document v1.0
+  </footer>
+</body>
+</html>

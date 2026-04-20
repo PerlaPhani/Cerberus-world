@@ -1,0 +1,32 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: mhs-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mhs_db
+    username: ${DB_USERNAME:cerberus}
+    password: ${DB_PASSWORD:cerberus}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: mhs-hikari-pool
+      initialization-fail-timeout: -1
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/auth/realms/cerberus-realm
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.cerberus.mhs: DEBUG

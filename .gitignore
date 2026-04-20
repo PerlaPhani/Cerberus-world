@@ -1,0 +1,37 @@
+# Node
+node_modules/
+dist/
+build/
+.npm
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Env
+.env
+.env.local
+
+# Playwright / Cypress
+cypress-tests/reports/
+playwright-tests/reports/
+playwright-report/
+test-results/
+
+# Serenity
+serenity-tests/target/

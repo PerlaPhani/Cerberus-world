@@ -1,0 +1,493 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 19px;
+  line-height: 1.31579;
+  color: #0b0c0c;
+  background-color: #f3f2f1;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* ── GDS Buttons ── */
+.govuk-button {
+  display: inline-block;
+  position: relative;
+  padding: 8px 16px 7px;
+  margin: 0;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  color: #ffffff;
+  background-color: #00703c;
+  box-shadow: 0 2px 0 #002d18;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1875;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  transition: background-color 0.1s;
+}
+
+.govuk-button:hover {
+  background-color: #005a30;
+}
+
+.govuk-button:focus {
+  border-color: #ffdd00;
+  outline: 3px solid transparent;
+  box-shadow: inset 0 0 0 1px #ffdd00;
+}
+
+.govuk-button:active {
+  top: 2px;
+  box-shadow: none;
+}
+
+.govuk-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.govuk-button--inverse {
+  color: #00703c;
+  background-color: #ffffff;
+  box-shadow: 0 2px 0 #002d18;
+}
+
+.govuk-button--inverse:hover {
+  color: #ffffff;
+  background-color: #005a30;
+}
+
+.govuk-button--secondary {
+  color: #0b0c0c;
+  background-color: #f3f2f1;
+  box-shadow: 0 2px 0 #6f777b;
+}
+
+.govuk-button--secondary:hover {
+  background-color: #dbdad9;
+  color: #0b0c0c;
+}
+
+/* ── Bootstrap/Loading screen ── */
+.bootstrap-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 32px;
+  text-align: center;
+}
+
+.bootstrap-screen--error {
+  color: #d4351c;
+}
+
+.bootstrap-error-detail {
+  margin-top: 8px;
+  font-family: monospace;
+  font-size: 16px;
+  color: #505a5f;
+}
+
+/* ── Shared form elements ── */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 17px;
+  font-weight: 600;
+  color: #0b0c0c;
+}
+
+.form-input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 17px;
+  font-family: inherit;
+  color: #0b0c0c;
+  background-color: #fff;
+  border: 2px solid #0b0c0c;
+  border-radius: 0;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: #ffdd00;
+  box-shadow: inset 0 0 0 2px #0b0c0c;
+}
+
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M7 9L0 0h14z' fill='%230b0c0c'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+}
+
+.form-error {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  background-color: #ffeaea;
+  border-left: 4px solid #d4351c;
+  color: #d4351c;
+  font-size: 17px;
+}
+
+/* ── Login Page ── */
+.login-page {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px;
+  background: linear-gradient(135deg, #003078 0%, #005ea5 60%, #1d70b8 100%);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 40px;
+  background-color: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 8px 32px rgba(0, 30, 80, 0.28);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.login-brand-icon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.app-title {
+  margin: 0;
+  color: #003078;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.login-subtitle {
+  margin: 0 0 28px;
+  color: #505a5f;
+  font-size: 17px;
+}
+
+.login-card .form-group {
+  margin-bottom: 20px;
+}
+
+.login-submit {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 16px;
+  font-size: 19px;
+}
+
+.login-sso-hint {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #e8e8e8;
+  font-size: 14px;
+  color: #6f777b;
+  text-align: center;
+}
+
+/* ── Cerberus Apps Page ── */
+.apps-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.apps-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: linear-gradient(90deg, #003078 0%, #005ea5 100%);
+  color: #ffffff;
+}
+
+.apps-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.apps-header-icon {
+  font-size: 28px;
+}
+
+.apps-header-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.apps-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.apps-header-user {
+  font-size: 16px;
+  color: #bfe3f4;
+}
+
+.apps-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 32px;
+}
+
+.apps-heading {
+  margin: 0 0 32px;
+  font-size: 32px;
+  font-weight: 700;
+  color: #0b0c0c;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  background-color: #ffffff;
+  border: 1px solid #b1b4b6;
+  border-top: 5px solid #1d70b8;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.app-card:hover {
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+}
+
+.app-card-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #003078;
+}
+
+.app-card-description {
+  margin: 0;
+  flex: 1;
+  color: #505a5f;
+  font-size: 16px;
+}
+
+/* ── MHS Pages (Search + Results) ── */
+.mhs-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.mhs-header {
+  padding: 20px 32px 24px;
+  background: linear-gradient(90deg, #003078 0%, #005ea5 100%);
+  color: #ffffff;
+}
+
+.mhs-back-link {
+  background: none;
+  border: none;
+  color: #bfe3f4;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 8px;
+  text-decoration: underline;
+  display: block;
+}
+
+.mhs-back-link:hover {
+  color: #ffffff;
+}
+
+.mhs-title {
+  margin: 0 0 4px;
+  font-size: 32px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.mhs-subtitle {
+  margin: 0;
+  font-size: 17px;
+  color: #bfe3f4;
+}
+
+.mhs-main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 32px;
+}
+
+/* ── Search Form ── */
+.search-form {
+  background-color: #ffffff;
+  border: 1px solid #b1b4b6;
+  border-radius: 4px;
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.search-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 32px;
+}
+
+@media (max-width: 640px) {
+  .search-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.search-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e8e8e8;
+}
+
+.search-submit {
+  padding: 10px 32px;
+  font-size: 19px;
+  min-width: 140px;
+}
+
+/* ── Search Results ── */
+.results-criteria {
+  background: #f0f4fa;
+  border: 1px solid #b1b4b6;
+  border-left: 5px solid #1d70b8;
+  border-radius: 0 4px 4px 0;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+}
+
+.results-criteria-heading {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #003078;
+}
+
+.criteria-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0;
+}
+
+.criteria-item {
+  display: flex;
+  gap: 6px;
+}
+
+.criteria-label {
+  font-weight: 600;
+  font-size: 15px;
+  color: #505a5f;
+}
+
+.criteria-value {
+  margin: 0;
+  font-size: 15px;
+  color: #0b0c0c;
+}
+
+.results-heading {
+  margin: 0 0 16px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.results-table-wrapper {
+  overflow-x: auto;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.results-table th {
+  padding: 12px 14px;
+  text-align: left;
+  background-color: #003078;
+  color: #ffffff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.results-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e0e0e0;
+  color: #0b0c0c;
+}
+
+.results-table tbody tr:hover td {
+  background-color: #f0f4fa;
+}
+
+.results-empty-row td {
+  text-align: center;
+  color: #6f777b;
+  padding: 48px 14px;
+  font-style: italic;
+}

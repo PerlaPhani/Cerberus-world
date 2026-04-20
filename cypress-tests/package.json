@@ -1,0 +1,38 @@
+{
+  "name": "cerberus-cypress-tests",
+  "version": "1.0.0",
+  "description": "Cypress + TypeScript + Cucumber E2E and API Test Framework",
+  "scripts": {
+    "test": "cypress run --spec 'features/cerberus-login.feature,features/mhs-search.feature,features/api-testing.feature'",
+    "test:headed": "cypress run --headed --spec 'features/cerberus-login.feature,features/mhs-search.feature,features/api-testing.feature'",
+    "test:open": "cypress open",
+    "test:tag": "cypress run --env tags=\"@test\"",
+    "test:parallel": "cypress-parallel -s test -t 3 -d 'features/**/*.feature' -m false",
+    "report": "ts-node --transpile-only cucumber-html-report.ts"
+  },
+  "dependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^21.0.0",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.3",
+    "cypress": "^13.6.0",
+    "cypress-parallel": "^0.14.0",
+    "multiple-cucumber-html-reporter": "^3.7.0",
+    "typescript": "^5.3.3",
+    "ts-node": "^10.9.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0"
+  },
+  "cypress-cucumber-preprocessor": {
+    "stepDefinitions": "step-definitions/**/*.steps.ts",
+    "filterSpecs": true,
+    "omitFiltered": true,
+    "json": {
+      "enabled": true,
+      "output": "reports/cucumber-json/results.json",
+      "formatter": "cucumber-json-formatter"
+    },
+    "messages": {
+      "enabled": false
+    }
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "realm": "cerberus-realm",
+  "displayName": "Cerberus-PP",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "rememberMe": false,
+  "verifyEmail": false,
+  "accessTokenLifespan": 900,
+  "accessTokenLifespanForImplicitFlow": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 1800,
+  "offlineSessionIdleTimeout": 2592000,
+  "accessCodeLifespan": 60,
+  "accessCodeLifespanUserAction": 300,
+  "accessCodeLifespanLogin": 1800,
+  "revokeRefreshToken": false,
+  "refreshTokenMaxReuse": 0,
+  "roles": {
+    "realm": [
+      {
+        "name": "MHS_USER",
+        "description": "Cerberus MHS user",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "VOYAGE_USER",
+        "description": "Cerberus Voyage user",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "PNR_ADMIN",
+        "description": "PNR Delete admin",
+        "composite": false,
+        "clientRole": false
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "dashboard-client",
+      "name": "Cerberus-PP Dashboard",
+      "description": "Public SPA client for the Cerberus-PP dashboard",
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "protocol": "openid-connect",
+      "rootUrl": "http://localhost:3000",
+      "baseUrl": "http://localhost:3000",
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*",
+        "access.token.lifespan": "900",
+        "client.session.idle.timeout": "1800",
+        "client.session.max.lifespan": "1800"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    },
+    {
+      "clientId": "mhs-client",
+      "name": "Cerberus MHS Service",
+      "description": "Confidential client for the MHS backend service",
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "publicClient": false,
+      "secret": "mhs-client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "bearerOnly": false,
+      "attributes": {
+        "access.token.lifespan": "900"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    },
+    {
+      "clientId": "voyage-client",
+      "name": "Cerberus Voyage Service",
+      "description": "Confidential client for the Voyage backend service",
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "publicClient": false,
+      "secret": "voyage-client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "bearerOnly": false,
+      "attributes": {
+        "access.token.lifespan": "900"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    },
+    {
+      "clientId": "pnr-client",
+      "name": "Cerberus PNR Service",
+      "description": "Confidential client for the PNR Delete backend service",
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "publicClient": false,
+      "secret": "pnr-client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "bearerOnly": false,
+      "attributes": {
+        "access.token.lifespan": "900"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "mhs.user",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "mhs.user@example.com",
+      "firstName": "MHS",
+      "lastName": "User",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "MHS_USER",
+        "default-roles-cerberus-realm"
+      ]
+    },
+    {
+      "username": "voyage.user",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "voyage.user@example.com",
+      "firstName": "Voyage",
+      "lastName": "User",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "VOYAGE_USER",
+        "default-roles-cerberus-realm"
+      ]
+    },
+    {
+      "username": "pnr.admin",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "pnr.admin@example.com",
+      "firstName": "PNR",
+      "lastName": "Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PNR_ADMIN",
+        "default-roles-cerberus-realm"
+      ]
+    }
+  ]
+}

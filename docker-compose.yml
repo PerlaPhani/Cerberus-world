@@ -1,0 +1,104 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: cerberus-keycloak
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HTTP_PORT: 8080
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_STRICT_HTTPS: "false"
+      KC_HEALTH_ENABLED: "true"
+      KC_LOG_LEVEL: INFO
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak-realm-export.json:/opt/keycloak/data/import/keycloak-realm-export.json:ro
+      - keycloak-data:/opt/keycloak/data
+    networks:
+      - cerberus-net
+
+  mhs-postgres:
+    image: postgres:16-alpine
+    container_name: cerberus-mhs-postgres
+    environment:
+      POSTGRES_DB: mhs_db
+      POSTGRES_USER: cerberus
+      POSTGRES_PASSWORD: cerberus
+    ports:
+      - "5432:5432"
+    volumes:
+      - mhs-postgres-data:/var/lib/postgresql/data
+    networks:
+      - cerberus-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cerberus -d mhs_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  voyage-postgres:
+    image: postgres:16-alpine
+    container_name: cerberus-voyage-postgres
+    environment:
+      POSTGRES_DB: voyage_db
+      POSTGRES_USER: cerberus
+      POSTGRES_PASSWORD: cerberus
+    ports:
+      - "5433:5432"
+    volumes:
+      - voyage-postgres-data:/var/lib/postgresql/data
+    networks:
+      - cerberus-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cerberus -d voyage_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pnr-postgres:
+    image: postgres:16-alpine
+    container_name: cerberus-pnr-postgres
+    environment:
+      POSTGRES_DB: pnr_db
+      POSTGRES_USER: cerberus
+      POSTGRES_PASSWORD: cerberus
+    ports:
+      - "5434:5432"
+    volumes:
+      - pnr-postgres-data:/var/lib/postgresql/data
+    networks:
+      - cerberus-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cerberus -d pnr_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: cerberus-nginx
+    depends_on:
+      - keycloak
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - cerberus-net
+
+networks:
+  cerberus-net:
+    driver: bridge
+
+volumes:
+  keycloak-data:
+  mhs-postgres-data:
+  voyage-postgres-data:
+  pnr-postgres-data:
