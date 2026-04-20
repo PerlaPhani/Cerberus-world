@@ -6,7 +6,6 @@ import { MHSSearchPage } from '../pages/MHSSearchPage';
 
 const { Given, When, Then } = createBdd();
 
-// ── Given ────────────────────────────────────────────────────────────────────
 
 Given('I am on the Cerberus World login page', async ({ page }) => {
   const loginPage = new LoginPage(page);
@@ -28,7 +27,6 @@ Given('I am on the MHS search page', async ({ page }) => {
   await page.waitForURL('**/search');
 });
 
-// ── When ─────────────────────────────────────────────────────────────────────
 
 When('I enter the following login credentials:', async ({ page }, dataTable) => {
   const loginPage = new LoginPage(page);
@@ -77,7 +75,6 @@ When('I submit the search form', async ({ page }) => {
   await page.waitForURL('**/mhs-searchresults');
 });
 
-// ── Then ─────────────────────────────────────────────────────────────────────
 
 Then('I should see the Cerberus World applications dashboard', async ({ page }) => {
   await expect(page).toHaveURL(/\/cerberus-apps/);
