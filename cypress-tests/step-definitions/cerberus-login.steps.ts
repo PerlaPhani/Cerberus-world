@@ -5,13 +5,11 @@ import { CerberusAppsPage } from '../pages/CerberusAppsPage';
 const loginPage = new LoginPage();
 const appsPage  = new CerberusAppsPage();
 
-// ── Given ────────────────────────────────────────────────────────────────────
 
 Given('I am on the Cerberus World login page', () => {
   loginPage.visit();
 });
 
-// ── When ─────────────────────────────────────────────────────────────────────
 
 When('I enter the following credentials:', (dataTable: any) => {
   const data: Record<string, string> = {};
@@ -30,7 +28,6 @@ When('I am on the cerberus apps page', () => {
   cy.url().should('include', '/cerberus-apps');
 });
 
-// ── Then ─────────────────────────────────────────────────────────────────────
 
 Then('I should be redirected to the cerberus apps page', () => {
   cy.url().should('include', '/cerberus-apps');

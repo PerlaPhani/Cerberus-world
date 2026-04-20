@@ -5,7 +5,6 @@ import { MHSSearchResultsPage } from '../pages/MHSSearchResultsPage';
 const searchPage  = new MHSSearchPage();
 const resultsPage = new MHSSearchResultsPage();
 
-// ── When ─────────────────────────────────────────────────────────────────────
 
 When('I navigate to the MHS search page', () => {
   cy.get('[data-testid="app-open-mhs"]').click();
@@ -32,7 +31,6 @@ When('I click the MHS search button', () => {
   searchPage.clickSearch();
 });
 
-// ── Then ─────────────────────────────────────────────────────────────────────
 
 Then('I should be on the MHS search results page', () => {
   cy.url().should('include', '/mhs-searchresults');
