@@ -1,8 +1,9 @@
-# Cerberus World — Enterprise Platform
+# Cerberus World
 
 ## 1. Project Overview
+Cerberus is designed to proactively collect intelligence and share it with Border Force, strengthening border security through timely, actionable insights.
 
-Cerberus World is an enterprise-grade, SSO-secured platform that provides a unified launch point for a suite of border-force and maritime applications. Users authenticate once through a central Keycloak identity provider and are granted role-based access to individual applications without re-entering credentials.
+Cerberus World is an enterprise-grade, SSO-secured platform that serves as a unified access point for a suite of border force and maritime applications. Users authenticate once via a central Keycloak identity provider and receive role-based access to individual applications without needing to re-enter credentials.
 
 The platform currently hosts three applications:
 
@@ -130,19 +131,9 @@ React component
   └─── Controller returns response
 ```
 
-### Token Validation (Backend)
-Each microservice is configured as an OAuth2 Resource Server:
-```yaml
-spring.security.oauth2.resourceserver.jwt.issuer-uri:
-  http://localhost:8080/auth/realms/cerberus-realm
-```
-Spring Boot fetches the JWKS from Keycloak automatically and validates every inbound JWT.
+## 4. Technology Stack
 
----
-
-## 5. Technology Stack
-
-### Frontend
+### Frontend - Cerberus UI
 
 | Technology | Version | Purpose |
 |---|---|---|
@@ -169,7 +160,7 @@ frontend/src/
     └── MHSSearchResultsPage.tsx   # MHS search results table
 ```
 
-### Backend
+### Backend - Microservices
 
 | Technology | Version | Purpose |
 |---|---|---|

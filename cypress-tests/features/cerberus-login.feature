@@ -1,10 +1,11 @@
+@dataTableTest
 Feature: Cerberus World Login
   As a border-force officer
   I want to sign in to Cerberus World
   So that I can access my authorised applications
 
   @test
-  Scenario: Successful login with valid credentials using data table
+  Scenario: Successful login with valid credentials
     Given I am on the Cerberus World login page
     When I enter the following credentials:
       | field    | value |

@@ -1,3 +1,4 @@
+@playwrightDataTable
 Feature: Cerberus World Platform
   As a border-force officer
   I want to access the Cerberus World platform

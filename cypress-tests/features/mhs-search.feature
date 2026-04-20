@@ -1,3 +1,4 @@
+@scenarioOutlineTest
 Feature: MHS Passenger Search
   As a border-force officer
   I want to search for passengers using the MHS system

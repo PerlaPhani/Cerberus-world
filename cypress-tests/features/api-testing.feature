@@ -1,3 +1,4 @@
+@apiTesting
 Feature: MHS API Testing
   As an API consumer
   I want to verify the MHS REST API endpoints
